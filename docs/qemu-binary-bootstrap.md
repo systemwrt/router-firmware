@@ -29,7 +29,7 @@ make qemu-bootstrap-run QEMU_ARGS=--execute
 make qemu-bootstrap-test
 ```
 
-The image is `dist/routeros-x86_64-uefi-preview.img`. Log in as `admin` with
+The image is `dist/systemwrt-x86_64-uefi-preview.img`. Log in as `admin` with
 `preview-admin`; use password-authenticated `sudo`. Shut down with
 `sudo systemctl poweroff`. Root password login is locked. No `preview` account
 is added. These public credentials are only for this virtual test image.
@@ -52,7 +52,7 @@ list against an empty package database. Rebuilds use the checked-in lock, withou
 querying live repositories. This is an explicit exception for the binary
 bootstrap to the earlier source-only pacman proposal; it does not enable
 in-guest pacman or a SystemWrt package-signing key/repository. The guest package
-inventory is `/usr/share/routeros/binary-packages.json`.
+inventory is `/usr/share/systemwrt/binary-packages.json`.
 
 ## Disk and boot contract
 
@@ -68,7 +68,7 @@ ID is fixed. GPT creation writes a regular image file; no loop device, mount,
 host block device, or host UEFI variable is used.
 
 The ESP contains `EFI/BOOT/BOOTX64.EFI` (systemd-boot), `vmlinuz-linux`,
-`initramfs.cpio`, and `loader/entries/routeros.conf`. This bootstrap deliberately
+`initramfs.cpio`, and `loader/entries/systemwrt.conf`. This bootstrap deliberately
 uses separate kernel/initramfs files, not the proposed future UKI. ESP payload
 above 60 MiB is rejected. The initramfs checks the expected PARTUUID of the
 runner's fixed virtio disk partition `/dev/vda2` before mounting ext4 and handing

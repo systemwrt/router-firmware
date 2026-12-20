@@ -3,7 +3,7 @@
 `x86_64-qemu-uefi-preview` is a separate, virtual-only target. It is not an
 AX23V variant and does not establish compatibility with physical PCs.
 
-The intended future artifact is `routeros-x86_64-uefi-preview.img`. Milestone 0
+The intended future artifact is `systemwrt-x86_64-uefi-preview.img`. Milestone 0
 is limited to UEFI boot and login through the serial console. Before it may be
 created, the x86_64 toolchain and sources must be locked, and a reproducible
 GPT/ESP/root filesystem layout must be implemented. `run-qemu` is serial-only

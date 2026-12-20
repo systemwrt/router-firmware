@@ -18,12 +18,12 @@ class SerialOutputTests(unittest.TestCase):
             with self.subTest(uid=uid):
                 read_fd, write_fd = os.pipe()
                 raw = (b'id -u\r\n\x1b[?2004l\r\x1b]3008;type=command\x1b\\'
-                       + uid + b'\r\n\x1b]3008;exit=success\x1b\\routeros-admin$ ')
+                       + uid + b'\r\n\x1b]3008;exit=success\x1b\\systemwrt-admin$ ')
                 os.write(write_fd, raw)
                 os.close(write_fd)
                 with os.fdopen(read_fd, 'rb') as output:
                     log = io.BytesIO()
                     serial = boot.Serial(SimpleNamespace(stdout=output), log)
                     serial.expect(rb'\n\r*' + uid + rb'\r*\n', timeout=1)
-                    serial.expect(rb'routeros-admin\$ ', timeout=1)
+                    serial.expect(rb'systemwrt-admin\$ ', timeout=1)
                     self.assertEqual(log.getvalue(), raw)

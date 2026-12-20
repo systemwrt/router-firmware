@@ -7,7 +7,7 @@ USB, Wi-Fi, Secure Boot, update, rollback, or Web UI support.
 
 ## Milestone acceptance criteria
 
-- `routeros-x86_64-uefi-preview.img` is a regular repository-built artifact
+- `systemwrt-x86_64-uefi-preview.img` is a regular repository-built artifact
   with checked QEMU-only metadata.
 - OVMF boots it with a copy-on-write qcow2 overlay only.
 - The image presents a login prompt and accepts a documented test login on the

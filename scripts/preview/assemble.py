@@ -81,15 +81,15 @@ def main():
     for p in ('etc/sudoers', 'etc/sudoers.d/admin'): (dest/p).chmod(0o440)
     (dest/'home/admin').mkdir(parents=True, exist_ok=True)
     (dest/'home/admin').chmod(0o700)
-    write(dest, 'etc/hostname', 'routeros\n')
+    write(dest, 'etc/hostname', 'systemwrt\n')
     write(dest, 'etc/machine-id', '')
     write(dest, 'etc/fstab', f'PARTUUID={guid("root")} / ext4 defaults 0 1\n')
     write(dest, 'etc/motd', 'SystemWrt QEMU binary bootstrap\nPublic test account. Serial-only Milestone 0.\n')
-    write(dest, 'etc/profile.d/preview.sh', "export PS1='routeros-admin$ '\n")
+    write(dest, 'etc/profile.d/preview.sh', "export PS1='systemwrt-admin$ '\n")
     link(dest, 'etc/systemd/system/default.target', '/usr/lib/systemd/system/multi-user.target')
     for unit in ('systemd-networkd.service', 'systemd-networkd.socket', 'systemd-resolved.service', 'sshd.service'):
         link(dest, 'etc/systemd/system/'+unit, '/dev/null')
-    write(dest, 'usr/share/routeros/binary-packages.json', json.dumps(packages, indent=2)+'\n')
+    write(dest, 'usr/share/systemwrt/binary-packages.json', json.dumps(packages, indent=2)+'\n')
     # No package post-install hooks execute on the host. sysusers/tmpfiles run in guest.
     kernel_dir = next((dest/'usr/lib/modules').glob('*/vmlinuz')).parent
     kernel_version = kernel_dir.name
@@ -141,9 +141,9 @@ exec switch_root /newroot /usr/lib/systemd/systemd
     shutil.copyfile(dest/'usr/lib/systemd/boot/efi/systemd-bootx64.efi', esp/'EFI/BOOT/BOOTX64.EFI')
     shutil.copyfile(kernel_dir/'vmlinuz', esp/'vmlinuz-linux')
     shutil.copyfile(WORK/'initramfs.cpio', esp/'initramfs.cpio')
-    write(esp, 'loader/loader.conf', 'default routeros.conf\ntimeout 0\neditor no\n')
+    write(esp, 'loader/loader.conf', 'default systemwrt.conf\ntimeout 0\neditor no\n')
     cmdline = f'root=PARTUUID={guid("root")} rootfstype=ext4 rw console=ttyS0,115200n8 systemd.log_target=console'
-    write(esp, 'loader/entries/routeros.conf', 'title SystemWrt QEMU bootstrap\nlinux /vmlinuz-linux\ninitrd /initramfs.cpio\noptions '+cmdline+'\n')
+    write(esp, 'loader/entries/systemwrt.conf', 'title SystemWrt QEMU bootstrap\nlinux /vmlinuz-linux\ninitrd /initramfs.cpio\noptions '+cmdline+'\n')
     if sum(p.stat().st_size for p in esp.rglob('*') if p.is_file()) > 60*1024**2:
         raise SystemExit('ESP content exceeds 60 MiB payload limit')
     tools = WORK/'tools/usr/bin'
@@ -159,7 +159,7 @@ exec switch_root /newroot /usr/lib/systemd/systemd
     run('mkfs.ext4', '-F', '-U', guid('rootfs'), '-L', 'ROUTERROOT', '-E', 'lazy_itable_init=0,lazy_journal_init=0', '-d', dest, ext)
     run('debugfs', '-w', '-R', 'set_inode_field /home/admin uid 1000', ext)
     run('debugfs', '-w', '-R', 'set_inode_field /home/admin gid 1000', ext)
-    output = ROOT/'dist/routeros-x86_64-uefi-preview.img'
+    output = ROOT/'dist/systemwrt-x86_64-uefi-preview.img'
     output.parent.mkdir(exist_ok=True)
     temp = WORK/'image.tmp'
     with temp.open('wb') as f: f.truncate(1024**3)
