@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--execute',action='store_true'); args=parser.parse_args()
     tools=ROOT/'build/qemu-bootstrap/tools/usr'
-    image,meta=validate_image(ROOT,'routeros-x86_64-uefi-preview.img')
+    image,meta=validate_image(ROOT,'systemwrt-x86_64-uefi-preview.img')
     env=os.environ.copy(); env['LD_LIBRARY_PATH']=str(tools/'lib'); env['QEMU_MODULE_DIR']=str(tools/'lib/qemu')
     os.environ['LD_LIBRARY_PATH']=env['LD_LIBRARY_PATH']
     session,overlay=fresh_storage(ROOT,image,meta,tools/'bin/qemu-img',tools/'share/edk2/x64/OVMF_CODE.4m.fd',tools/'share/edk2/x64/OVMF_VARS.4m.fd')

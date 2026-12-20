@@ -60,7 +60,7 @@ def main():
     parser.add_argument('--negative-loader', action='store_true')
     parser.add_argument('--execute', action='store_true', required=True)
     args=parser.parse_args()
-    image, metadata=validate_image(ROOT, 'routeros-x86_64-uefi-preview.img')
+    image, metadata=validate_image(ROOT, 'systemwrt-x86_64-uefi-preview.img')
     if sha256(WORK/'packages.lock.json') != metadata['package_lock_sha256']:
         raise ValueError('Package evidence does not match image')
     tools=WORK/'tools/usr'
@@ -99,15 +99,15 @@ def main():
             if args.negative_loader:
                 serial.expect(rb'(failed to load|No bootable|UEFI Interactive Shell)',180)
                 try:
-                    serial.expect(rb'routeros login:',45)
+                    serial.expect(rb'systemwrt login:',45)
                 except TimeoutError:
                     evidence['checks'].append('missing_loader_does_not_reach_login')
                 else: raise RuntimeError('Missing loader incorrectly reached login')
             else:
-                serial.expect(rb'routeros login:',240); evidence['checks'].append('cold_boot_login_prompt')
+                serial.expect(rb'systemwrt login:',240); evidence['checks'].append('cold_boot_login_prompt')
                 serial.send('admin'); serial.expect(rb'Password:'); serial.send('preview-admin')
-                serial.expect(rb'routeros-admin\$ ')
-                serial.send('id -u'); serial.expect(rb'\n\r*1000\r*\n'); serial.expect(rb'routeros-admin\$ ')
+                serial.expect(rb'systemwrt-admin\$ ')
+                serial.send('id -u'); serial.expect(rb'\n\r*1000\r*\n'); serial.expect(rb'systemwrt-admin\$ ')
                 evidence['checks'].append('admin_password_login_uid_1000')
                 serial.send("sudo -k; sudo -S -p 'SUDO-PASSWORD: ' id -u")
                 # One rejection exercises authentication without triggering the
@@ -117,15 +117,15 @@ def main():
                 serial.expect(rb'Sorry, try again.'); serial.expect(rb'SUDO-PASSWORD: ')
                 evidence['checks'].append('sudo_wrong_password_rejected')
                 serial.send('preview-admin')
-                serial.expect(rb'\n\r*0\r*\n'); serial.expect(rb'routeros-admin\$ ')
+                serial.expect(rb'\n\r*0\r*\n'); serial.expect(rb'systemwrt-admin\$ ')
                 evidence['checks'].append('sudo_correct_password_uid_0')
                 serial.send('sudo visudo -cf /etc/sudoers')
-                serial.expect(rb'/etc/sudoers: parsed OK'); serial.expect(rb'/etc/sudoers.d/admin: parsed OK'); serial.expect(rb'routeros-admin\$ ')
+                serial.expect(rb'/etc/sudoers: parsed OK'); serial.expect(rb'/etc/sudoers.d/admin: parsed OK'); serial.expect(rb'systemwrt-admin\$ ')
                 evidence['checks'].append('target_sudoers_valid')
-                serial.send('exit'); serial.expect(rb'routeros login:')
+                serial.send('exit'); serial.expect(rb'systemwrt login:')
                 serial.send('root'); serial.expect(rb'Password:'); serial.send('preview-admin')
                 serial.expect(rb'Login incorrect'); evidence['checks'].append('root_password_login_rejected')
-                serial.expect(rb'routeros login:'); serial.send('admin'); serial.expect(rb'Password:'); serial.send('preview-admin'); serial.expect(rb'routeros-admin\$ ')
+                serial.expect(rb'systemwrt login:'); serial.send('admin'); serial.expect(rb'Password:'); serial.send('preview-admin'); serial.expect(rb'systemwrt-admin\$ ')
                 serial.send("sudo -k; sudo -S -p 'SUDO-PASSWORD: ' systemctl poweroff")
                 serial.expect(rb'systemctl poweroff\r?\n'); serial.expect(rb'SUDO-PASSWORD: '); serial.send('preview-admin')
                 proc.wait(timeout=90)
